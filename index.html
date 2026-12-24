@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ServiceHub</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--purple:#7035a5;
+--dark:#351452;
+--gold:#ffbd45;
+--bg:#f7f3fb;
+--white:#fff;
+--muted:#70677b;
+}
+body{
+margin:0;background:var(--bg);color:#261b30;
+font-family:Arial,Tahoma,sans-serif;
+padding-bottom:80px;
+}
+header{
+background:var(--purple);color:white;
+padding:16px;display:flex;align-items:center;
+justify-content:space-between;
+}
+.brand{font-size:23px;font-weight:bold;direction:ltr}
+.logo{
+display:inline-grid;place-items:center;
+background:var(--gold);color:var(--dark);
+width:36px;height:36px;border-radius:12px;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px}
+.primary{background:var(--purple);color:white}
+.gold{background:var(--gold);color:var(--dark);font-weight:bold}
+header button{background:#ffffff22;color:white}
+main{max-width:1000px;margin:auto;padding:16px}
+.hero{
+background:linear-gradient(135deg,#351452,#8846bd);
+color:white;padding:25px;border-radius:22px;
+margin-bottom:20px;
+}
+.hero h1{margin:0 0 10px;font-size:27px}
+.hero p{line-height:1.7;margin:0 0 16px}
+input,select,textarea{
+width:100%;padding:13px;border:1px solid #d9cce4;
+border-radius:12px;background:white;color:#261b30;
+}
+.categories{
+display:flex;gap:8px;overflow-x:auto;
+padding:12px 0;
+}
+.categories button{
+white-space:nowrap;background:white;
+border:1px solid #ded1e8;
+}
+.categories .active{background:var(--purple);color:white}
+.cards{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:14px;
+}
+.card{
+background:white;border:1px solid #e4d9ec;
+border-radius:17px;overflow:hidden;
+box-shadow:0 3px 12px #3514520b;
+}
+.cover{
+height:130px;display:grid;place-items:center;
+font-size:48px;background:linear-gradient(135deg,#e6d4fa,#fff0ce);
+}
+.cover img{width:100%;height:100%;object-fit:cover}
+.content{padding:14px}
+.content h3{margin:8px 0}
+.muted{color:var(--muted);font-size:13px}
+.price{font-weight:bold;color:var(--purple);font-size:19px}
+.content button{width:100%;margin-top:10px}
+nav{
+position:fixed;bottom:0;left:0;right:0;
+background:white;border-top:1px solid #ddd;
+display:flex;justify-content:space-around;
+padding:8px;z-index:5;
+}
+nav button{background:white;color:var(--purple);font-size:14px}
+section[hidden],div[hidden]{display:none!important}
+.panel{
+background:white;border-radius:18px;
+padding:18px;margin-top:12px;
+}
+label{display:block;margin:12px 0 6px}
+dialog{
+border:0;border-radius:20px;width:92%;max-width:460px;
+max-height:85vh;overflow:auto;padding:20px;
+}
+dialog::backdrop{background:#20102a88}
+dialog button{margin-top:10px}
+.notice{font-size:12px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><span class="logo">S</span> ServiceHub</div>
+<button id="lang">EN</button>
+</header>
+
+<main>
+<section id="home">
+<div class="hero">
+<h1 data-ar="سوق الخدمات الرقمية" data-en="Digital Services Marketplace">سوق الخدمات الرقمية</h1>
+<p data-ar="اكتشف الخدمات أو اعرض مهاراتك في مجتمع ServiceHub." data-en="Discover services or share your skills with the ServiceHub community.">اكتشف الخدمات أو اعرض مهاراتك في مجتمع ServiceHub.</p>
+<button class="gold" onclick="openAdd()" data-ar="＋ أضف خدمة" data-en="＋ Add a service">＋ أضف خدمة</button>
+</div>
+
+<input id="search" placeholder="ابحث عن خدمة..." oninput="render()">
+<div class="categories" id="cats"></div>
+<h2 data-ar="الخدمات المتاحة" data-en="Available services">الخدمات المتاحة</h2>
+<div class="cards" id="cards"></div>
+</section>
+
+<section id="orders" hidden>
+<h2 data-ar="طلباتي" data-en="My orders">طلباتي</h2>
+<div id="orderList"></div>
+</section>
+
+<section id="profile" hidden>
+<h2 data-ar="لوحة المستخدم" data-en="User dashboard">لوحة المستخدم</h2>
+<div class="panel">
+<button class="primary" onclick="openAdd()" data-ar="إضافة خدمة" data-en="Add service">إضافة خدمة</button>
+<h3 data-ar="خدماتي المحلية" data-en="My local services">خدماتي المحلية</h3>
+<div id="myServices"></div>
+</div>
+</section>
+
+<p class="notice" data-ar="نسخة تجريبية: البيانات محفوظة على هذا الجهاز فقط. الدفع وتسجيل الدخول عبر Pi غير مفعّلين بعد." data-en="Demo version: data is stored on this device only. Pi payments and sign-in are not yet enabled.">نسخة تجريبية: البيانات محفوظة على هذا الجهاز فقط. الدفع وتسجيل الدخول عبر Pi غير مفعّلين بعد.</p>
+</main>
+
+<nav>
+<button onclick="show('home')" data-ar="⌂ الرئيسية" data-en="⌂ Home">⌂ الرئيسية</button>
+<button onclick="show('orders')" data-ar="▤ الطلبات" data-en="▤ Orders">▤ الطلبات</button>
+<button onclick="show('profile')" data-ar="◉ حسابي" data-en="◉ My profile">◉ حسابي</button>
+</nav>
+
+<dialog id="add">
+<h2 data-ar="إضافة خدمة" data-en="Add a service">إضافة خدمة</h2>
+<form id="addForm">
+<label data-ar="اسم مقدم الخدمة" data-en="Provider name">اسم مقدم الخدمة</label>
+<input id="provider" required maxlength="50">
+<label data-ar="عنوان الخدمة" data-en="Service title">عنوان الخدمة</label>
+<input id="serviceTitle" required maxlength="80">
+<label data-ar="التصنيف" data-en="Category">التصنيف</label>
+<select id="category"></select>
+<label data-ar="الوصف" data-en="Description">الوصف</label>
+<textarea id="desc" rows="4" required maxlength="1000"></textarea>
+<label data-ar="السعر بعملة Pi" data-en="Price in Pi">السعر بعملة Pi</label>
+<input id="price" type="number" min="0.01" step="0.01" required>
+<label data-ar="صورة الخدمة (اختياري)" data-en="Service image (optional)">صورة الخدمة (اختياري)</label>
+<input id="photo" type="file" accept="image/*">
+<button class="primary" type="submit" data-ar="حفظ الخدمة" data-en="Save service">حفظ الخدمة</button>
+<button type="button" onclick="document.getElementById('add').close()" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
+</form>
+</dialog>
+
+<dialog id="detail">
+<div id="detailBody"></div>
+<button onclick="document.getElementById('detail').close()" data-ar="إغلاق" data-en="Close">إغلاق</button>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+let lang="ar", selected=0;
+const categories=[
+["الكل","All","✦"],
+["تصميم","Design","🎨"],
+["كتابة","Writing","✍️"],
+["ترجمة","Translation","🌐"],
+["برمجة","Programming","💻"],
+["تسويق","Marketing","📣"],
+["فيديو","Video","🎬"]
+];
+const tr=(ar,en)=>lang==="ar"?ar:en;
+const examples=[
+{id:"demo1",ar:"تصميم شعار احترافي",en:"Professional logo design",cat:1,price:5,provider:"Design Studio",arDesc:"تصميم شعار وهوية بصرية للمشاريع.",enDesc:"Logo and visual identity design.",demo:true},
+{id:"demo2",ar:"كتابة مقالات عربية",en:"Arabic article writing",cat:2,price:3,provider:"Content Studio",arDesc:"كتابة مقالات واضحة ومنظمة.",enDesc:"Clear and structured articles.",demo:true},
+{id:"demo3",ar:"ترجمة النصوص",en:"Text translation",cat:3,price:4,provider:"Language Hub",arDesc:"ترجمة النصوص بين العربية والإنجليزية.",enDesc:"Arabic and English translation.",demo:true},
+{id:"demo4",ar:"تصميم موقع إلكتروني",en:"Website design",cat:4,price:10,provider:"Web Studio",arDesc:"تصميم واجهة موقع متجاوبة.",enDesc:"Responsive website interface.",demo:true}
+];
+function load(k){
+try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return []}
+}
+let services=load("sh_services"),orders=load("sh_orders");
+function save(k,v){
+try{localStorage.setItem(k,JSON.stringify(v));return true}
+catch{alert(tr("تعذر الحفظ على الجهاز","Unable to save locally"));return false}
+}
+function el(tag,txt,cls){
+const e=document.createElement(tag);
+if(txt!==undefined)e.textContent=txt;
+if(cls)e.className=cls;
+return e;
+}
+function nameOf(s){return s.demo?tr(s.ar,s.en):s.title}
+function descOf(s){return s.demo?tr(s.arDesc,s.enDesc):s.desc}
+function updateLang(){
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+document.querySelectorAll("[data-ar]").forEach(e=>{
+e.textContent=e.dataset[lang];
+});
+$("lang").textContent=lang==="ar"?"EN":"عربي";
+$("search").placeholder=tr("ابحث عن خدمة...","Search services...");
+render();renderOrders();
+}
+$("lang").onclick=()=>{lang=lang==="ar"?"en":"ar";updateLang()};
+function render(){
+$("cats").replaceChildren();
+categories.forEach((c,i)=>{
+const b=el("button",c[2]+" "+tr(c[0],c[1]),i===selected?"active":"");
+b.onclick=()=>{selected=i;render()};
+$("cats").append(b);
+});
+$("category").replaceChildren();
+categories.slice(1).forEach((c,i)=>{
+const o=el("option",tr(c[0],c[1]));
+o.value=i+1;$("category").append(o);
+});
+const q=$("search").value.trim().toLowerCase();
+const list=[...services,...examples].filter(s=>
+(!selected||s.cat===selected)&&
+(nameOf(s)+" "+descOf(s)+" "+s.provider).toLowerCase().includes(q)
+);
+$("cards").replaceChildren();
+list.forEach(s=>{
+const card=el("article",undefined,"card");
+const cover=el("div",undefined,"cover");
+if(s.image){
+const img=el("img");img.src=s.image;cover.append(img);
+}else cover.textContent=categories[s.cat][2];
+const body=el("div",undefined,"content");
+body.append(el("div",tr(categories[s.cat][0],categories[s.cat][1]),"muted"));
+body.append(el("h3",nameOf(s)),el("p",s.provider,"muted"));
+body.append(el("div",s.price+" Pi","price"));
+if(s.demo)body.append(el("p",tr("خدمة نموذجية","Sample service"),"muted"));
+const b=el("button",tr("عرض التفاصيل","View details"),"primary");
+b.onclick=()=>details(s);body.append(b);
+card.append(cover,body);$("cards").append(card);
+});
+if(!list.length)$("cards").append(el("p",tr("لا توجد خدمات مطابقة","No matching services")));
+$("myServices").replaceChildren();
+services.forEach(s=>$("myServices").append(el("p",s.title+" — "+s.price+" Pi")));
+}
+function show(id){
+["home","orders","profile"].forEach(x=>$(x).hidden=x!==id);
+if(id==="orders")renderOrders();
+if(id==="profile")render();
+window.scrollTo(0,0);
+}
+function openAdd(){$("add").showModal()}
+$("addForm").onsubmit=async e=>{
+e.preventDefault();
+const f=$("photo").files[0];
+if(f&&f.size>300000){
+alert(tr("اختر صورة أصغر من 300KB","Choose an image under 300KB"));return;
+}
+let image="";
+if(f){
+image=await new Promise((resolve,reject)=>{
+const r=new FileReader();
+r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);
+}).catch(()=>"");
+}
+const s={
+id:Date.now().toString(),
+title:$("serviceTitle").value.trim(),
+provider:$("provider").value.trim(),
+desc:$("desc").value.trim(),
+cat:Number($("category").value),
+price:Number($("price").value),image
+};
+if(!s.title||!s.provider||!s.desc)return;
+const next=[s,...services];
+if(!save("sh_services",next))return;
+services=next;
+$("addForm").reset();$("add").close();
+selected=0;$("search").value="";
+show("home");render();
+};
+function details(s){
+const body=$("detailBody");body.replaceChildren();
+body.append(el("h2",nameOf(s)),el("p",s.provider,"muted"));
+body.append(el("p",descOf(s)),el("p",s.price+" Pi","price"));
+const b=el("button",tr("إنشاء طلب تجريبي","Create demo order"),"primary");
+b.onclick=()=>{
+const next=[{
+id:Date.now(),title:nameOf(s),price:s.price,
+date:new Date().toLocaleDateString()
+},...orders];
+if(!save("sh_orders",next))return;
+orders=next;$("detail").close();show("orders");
+};
+body.append(b,el("p",tr("لا يتم خصم أي عملة في هذه النسخة.","No Pi is charged in this version."),"muted"));
+$("detail").showModal();
+}
+function renderOrders(){
+$("orderList").replaceChildren();
+if(!orders.length)$("orderList").append(el("p",tr("لا توجد طلبات بعد.","No orders yet.")));
+orders.forEach(o=>{
+const p=el("div",undefined,"panel");
+p.append(el("h3",o.title),el("p",o.price+" Pi"),el("p",tr("طلب تجريبي","Demo order")+" · "+o.date,"muted"));
+$("orderList").append(p);
+});
+}
+updateLang();
+</script>
+</body>
+</html>
